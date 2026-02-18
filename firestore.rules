@@ -1,0 +1,26 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Settings collection - stores user's content types
+    match /settings/{userId} {
+      // Allow authenticated users to read/write their own settings
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Entries collection - stores all content entries
+    match /entries/{userId}/items/{entryId} {
+      // Allow authenticated users to read/write their own entries
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      // Allow listing all entries for a user
+      allow list: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Deny all other access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
